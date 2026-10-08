@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Category;
+use App\Models\Club;
+use App\Models\OrderStatus;
+use App\Models\ProductType;
+use App\Models\Size;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class RegistryController
+{
+    private const MODELS = ['categorias' => Category::class, 'clubes' => Club::class, 'tipos' => ProductType::class, 'tamanhos' => Size::class, 'status' => OrderStatus::class];
+
+    private function model(string $kind): string
+    {
+        abort_unless(isset(self::MODELS[$kind]), 404);
+
+        return self::MODELS[$kind];
+    }
+
+    public function index(string $kind)
+    {
+        $m = $this->model($kind);
+
+        return view('admin.registry', ['kind' => $kind, 'records' => $m::orderBy('id')->get()]);
+    }
+
+    public function save(Request $r, string $kind, ?int $id = null)
+    {
+        $m = $this->model($kind);
+        $record = $id ? $m::findOrFail($id) : new $m;
+        $d = $r->validate(['name' => ['required', 'string', 'max:100', Rule::unique($record->getTable(), 'name')->ignore($id)], 'default_price' => ['nullable', 'regex:/^\d{1,6}(\.\d{1,2})?$/D'], 'active' => 'boolean', 'is_initial' => 'boolean']);
+        $d['active'] = $r->boolean('active');
+        if ($kind !== 'tipos') {
+            unset($d['default_price']);
+        }
+        DB::transaction(function () use ($kind, $r, $record, $d) {
+            if ($kind === 'status') {
+                OrderStatus::orderBy('id')->lockForUpdate()->get();
+                if ($record->exists) {
+                    $record->refresh();
+                }
+                $d['is_initial'] = $r->boolean('is_initial');
+                if ($record->is_initial && (! $d['is_initial'] || ! $d['active'])) {
+                    throw ValidationException::withMessages(['status' => 'Escolha outro status inicial antes de desativar este.']);
+                }
+                if ($d['is_initial']) {
+                    $d['active'] = true;
+                    OrderStatus::query()->update(['is_initial' => false]);
+                }
+            } else {
+                unset($d['is_initial']);
+            }
+            $record->fill($d)->save();
+        });
+
+        return back()->with('success', 'Cadastro salvo.');
+    }
+}

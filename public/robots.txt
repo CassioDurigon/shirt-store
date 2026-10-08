@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /auth/
+Disallow: /acompanhar/
+Disallow: /checkout
+Disallow: /carrinho
+# Configure Sitemap: https://seu-dominio/sitemap.xml no deploy.

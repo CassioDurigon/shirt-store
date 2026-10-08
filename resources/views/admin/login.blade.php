@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title','Acesso administrativo')
+@section('content')<div class="row justify-content-center py-5"><div class="col-md-6 col-lg-5"><section class="glass-card p-4 p-md-5 text-center"><i class="bi bi-shield-lock fs-1"></i><h1 class="h2 mt-3">Bem-vindo à gestão.</h1><p class="text-muted my-3">Acesso exclusivo para administradores autorizados.</p><a class="btn btn-primary w-100 mt-3" href="{{ route('google') }}"><i class="bi bi-google me-2"></i> Entrar com Google</a><p class="small text-muted mt-4 mb-0">Utilize o e-mail cadastrado pelo responsável da loja.</p></section></div></div>@endsection

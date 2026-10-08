@@ -1,0 +1,1 @@
+@props(['title'=>'Nenhum resultado','text'=>'Tente outra busca ou volte em breve.'])<div class="surface text-center p-5"><i class="bi bi-grid fs-1 text-muted"></i><h2 class="h4 mt-3">{{ $title }}</h2><p class="text-muted mb-0">{{ $text }}</p></div>

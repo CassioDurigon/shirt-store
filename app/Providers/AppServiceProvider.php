@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('checkout', fn ($r) => Limit::perMinute(5)->by($r->ip()));
         RateLimiter::for('oauth', fn ($r) => Limit::perMinute(10)->by($r->ip()));
         View::composer('layouts.app', function ($view) {
-            $view->with('shop', Setting::whereIn('key', ['store_name', 'store_email', 'store_phone', 'store_whatsapp'])->pluck('value', 'key'));
+            $view->with('shop', Setting::whereIn('key', ['primary_color', 'favicon_emoji', 'store_name', 'store_email', 'store_phone', 'store_whatsapp'])->pluck('value', 'key'));
         });
     }
 }

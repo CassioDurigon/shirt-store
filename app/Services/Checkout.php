@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\ProductVariant;
 use App\Models\Setting;
+use App\Models\Size;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +29,7 @@ class Checkout
             Product::whereIn('id', array_column($raw, 'product_id'))->orderBy('id')->lockForUpdate()->get();
             ProductVariant::whereIn('id', array_column($raw, 'variant_id'))->orderBy('id')->lockForUpdate()->get();
             ProductType::orderBy('id')->lockForUpdate()->get();
+            Size::orderBy('id')->lockForUpdate()->get();
             Setting::where('key', 'personalization_price')->lockForUpdate()->first();
             $lines = $cart->lines();
             if (! hash_equals(session('checkout_quote', ''), $cart->quote($lines))) {
@@ -35,9 +37,7 @@ class Checkout
             }
             $status = OrderStatus::where('active', true)->where('is_initial', true)->firstOrFail();
             $token = bin2hex(random_bytes(32));
-            unset($data['checkout_nonce'],$data['terms']);
-            $data['number_address'] = $data['number'];
-            unset($data['number']);
+            $data = ['recipient' => $data['recipient'], 'phone' => $data['phone']];
             $order = Order::create($data + ['number' => 'ON-'.now()->format('ymd').'-'.strtoupper(bin2hex(random_bytes(5))), 'token_hash' => hash('sha256', $token), 'checkout_key' => $key, 'order_status_id' => $status->id, 'total' => Money::decimal(array_sum(array_column($lines, 'total_cents')))]);
             foreach ($lines as $r) {
                 $order->items()->create(['product_id' => $r['product_id'], 'product_variant_id' => $r['variant_id'], 'name' => $r['product']->name, 'model' => $r['product']->supplier?->title ?? $r['product']->name, 'size' => $r['variant']->size->name, 'quantity' => $r['quantity'], 'custom_name' => $r['custom_name'], 'custom_number' => $r['custom_number'], 'unit_price' => Money::decimal($r['unit_cents']), 'extra_price' => Money::decimal($r['extra_cents']), 'line_total' => Money::decimal($r['total_cents']), 'image_url' => $r['product']->cover()]);

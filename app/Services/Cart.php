@@ -21,9 +21,10 @@ class Cart
             if (! $p || ! $p->active || ! $p->published || ! $p->type?->active || ! $v?->active || ! $v->size?->active || $p->cents() <= 0) {
                 throw ValidationException::withMessages(['cart' => 'Um item não está mais disponível. Remova-o do carrinho e escolha novamente.']);
             }
-            $base = $p->cents();
+            $sizeExtra = $v->size->surchargeCents();
+            $base = $p->cents() + $sizeExtra;
             $addition = filled($row['custom_name']) || filled($row['custom_number']) ? $extra : 0;
-            $lines[$key] = array_merge($row, ['product' => $p, 'variant' => $v, 'unit_cents' => $base, 'extra_cents' => $addition, 'total_cents' => ($base + $addition) * $row['quantity']]);
+            $lines[$key] = array_merge($row, ['product' => $p, 'variant' => $v, 'size_extra_cents' => $sizeExtra, 'unit_cents' => $base, 'extra_cents' => $addition, 'total_cents' => ($base + $addition) * $row['quantity']]);
         }
 
         return $lines;

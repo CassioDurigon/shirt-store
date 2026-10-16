@@ -2,6 +2,7 @@
 
 namespace App\Catalog;
 
+use App\Support\SupplierImageUrl;
 use RuntimeException;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -21,7 +22,7 @@ class YupooParser
             }
             $img = $a->filter('img');
             $cover = $img->count() ? ($img->attr('data-src') ?: $img->attr('src')) : null;
-            $albums[$m[1]] = ['id' => $m[1], 'title' => mb_substr($title, 0, 255), 'url' => $base.'/albums/'.$m[1], 'cover' => $this->image($cover)];
+            $albums[$m[1]] = ['id' => $m[1], 'title' => mb_substr($title, 0, 255), 'url' => $base.'/albums/'.$m[1].'?uid=1', 'cover' => $this->image($cover)];
         });
         if (! $albums) {
             throw new RuntimeException('Página sem álbuns reconhecidos: possível bloqueio ou alteração do HTML. Nenhum produto foi desativado.');
@@ -60,7 +61,7 @@ class YupooParser
             throw new RuntimeException('Álbum sem imagens reconhecidas.');
         }
 
-        return array_values(array_unique($images));
+        return SupplierImageUrl::originals($images);
     }
 
     public function image(?string $url): ?string

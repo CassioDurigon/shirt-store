@@ -6,7 +6,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 class AuthController
 {
@@ -21,7 +23,14 @@ class AuthController
     {
         try {
             $google = Socialite::driver('google')->user();
+        } catch (InvalidStateException $e) {
+            Log::warning('Google OAuth callback failed.', ['reason' => 'invalid_state']);
+
+            return redirect()->route('login')->withErrors(['login' => 'A sessão de login expirou ou não corresponde a este navegador. Inicie novamente o login com Google.']);
         } catch (\Throwable $e) {
+            // Exception messages may contain OAuth codes, tokens or client secrets.
+            Log::warning('Google OAuth callback failed.', ['reason' => 'provider_error', 'exception_class' => get_class($e)]);
+
             return redirect()->route('login')->withErrors(['login' => 'Não foi possível validar o login. Tente novamente.']);
         }
         $verified = $google->user['verified_email'] ?? $google->user['email_verified'] ?? false;

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SyncLog extends Model
 {
-    protected $fillable = ['status', 'found', 'added', 'updated', 'unchanged', 'missing', 'errors', 'messages', 'finished_at'];
+    protected $fillable = ['status', 'found', 'skipped', 'added', 'updated', 'unchanged', 'missing', 'errors', 'messages', 'finished_at'];
 
     protected function casts(): array
     {

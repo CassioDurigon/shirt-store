@@ -14,6 +14,17 @@ services:
       timeout: 3s
       retries: 12
     restart: unless-stopped
+  import-worker:
+    build: .
+    user: www-data
+    command: ["php", "artisan", "queue:work", "database", "--queue=imports", "--sleep=3", "--tries=1", "--timeout=0", "--max-time=3600"]
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
   nginx:
     image: nginx:1.27-alpine
     ports:

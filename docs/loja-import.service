@@ -1,0 +1,20 @@
+[Unit]
+Description=Importador da loja
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/loja
+ExecStart=/usr/bin/php8.5 -d memory_limit=256M artisan queue:work database --queue=imports --sleep=3 --tries=1 --timeout=0 --memory=220 --max-time=3600
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=210000
+UMask=0007
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

@@ -29,7 +29,7 @@ class CheckoutController
         [$order,$token] = $checkout->create($r->validated(), $cart);
         session()->forget(['cart', 'checkout_nonce', 'checkout_quote']);
 
-        return redirect()->route('tracking', $token)->with('success', 'Pedido recebido com sucesso. Entraremos em contato pelo WhatsApp informado para combinar o pagamento e dar continuidade ao pedido.');
+        return redirect()->route('tracking', $token)->with('success', 'Pedido recebido com sucesso. Entraremos em contato pelo WhatsApp informado para confirmar os itens e combinar a entrega, o prazo e a forma de pagamento.');
     }
 
     public function tracking(string $token)

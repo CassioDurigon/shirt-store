@@ -5,9 +5,11 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\SupplierImageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoreController::class, 'home'])->name('home');
+Route::get('/imagens/fornecedor', SupplierImageController::class)->middleware('signed:relative')->name('supplier.image');
 Route::get('/catalogo', [StoreController::class, 'catalog'])->name('catalog');
 Route::get('/camisas/{slug}', [StoreController::class, 'product'])->name('product');
 Route::get('/sitemap.xml', [StoreController::class, 'sitemap'])->name('sitemap');
@@ -24,6 +26,10 @@ Route::view('/admin/login', 'admin.login')->name('login');
 Route::get('/auth/google', [AuthController::class, 'redirect'])->middleware('throttle:oauth')->name('google');
 Route::get('/auth/google/callback', [AuthController::class, 'callback'])->middleware('throttle:oauth');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware('admin')->group(function () {
+    Route::get('/importacao', [Admin\SyncController::class, 'index'])->name('admin.sync');
+    Route::post('/importacao', [Admin\SyncController::class, 'store'])->middleware('throttle:2,10')->name('admin.sync.store');
+});
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
     Route::get('/pedidos', [Admin\OrderController::class, 'index'])->name('orders');
@@ -38,6 +44,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/cadastros/{kind}/{id?}', [Admin\RegistryController::class, 'save'])->whereNumber('id')->name('registry.save');
     Route::get('/configuracoes', [Admin\SettingsController::class, 'index'])->name('settings');
     Route::put('/configuracoes', [Admin\SettingsController::class, 'update'])->name('settings.update');
-    Route::get('/yupoo', [Admin\SyncController::class, 'index'])->name('sync');
-    Route::post('/yupoo', [Admin\SyncController::class, 'store'])->middleware('throttle:2,10')->name('sync.store');
+    Route::redirect('/yupoo', '/importacao');
+    Route::post('/yupoo', [Admin\SyncController::class, 'store'])->middleware('throttle:2,10');
 });

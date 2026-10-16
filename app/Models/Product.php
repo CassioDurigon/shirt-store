@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Support\Money;
+use App\Support\ProductMedia;
+use App\Support\SupplierImageUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -10,11 +12,11 @@ class Product extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['supplier_product_id', 'category_id', 'club_id', 'product_type_id', 'name', 'slug', 'description', 'season', 'audience', 'price', 'published', 'active', 'featured'];
+    protected $fillable = ['supplier_product_id', 'category_id', 'club_id', 'product_type_id', 'name', 'slug', 'description', 'season', 'audience', 'price', 'published', 'active', 'featured', 'stock_quantity'];
 
     protected function casts(): array
     {
-        return ['price' => 'decimal:2', 'published' => 'boolean', 'active' => 'boolean', 'featured' => 'boolean'];
+        return ['stock_quantity' => 'integer', 'price' => 'decimal:2', 'published' => 'boolean', 'active' => 'boolean', 'featured' => 'boolean'];
     }
 
     public function supplier()
@@ -57,13 +59,26 @@ class Product extends Model
         return Money::cents($this->price ?? $this->type?->default_price ?? '0.00');
     }
 
+    public function imageUrls(): array
+    {
+        $images = $this->images->isNotEmpty() ? $this->images->pluck('url')->all() : ($this->supplier?->images->pluck('url')->all() ?: array_filter([$this->supplier?->cover_url]));
+
+        return SupplierImageUrl::originals($images);
+    }
+
     public function gallery(): array
     {
-        return $this->images->isNotEmpty() ? $this->images->pluck('url')->all() : ($this->supplier?->images->pluck('url')->all() ?: array_filter([$this->supplier?->cover_url]));
+        return array_map(SupplierImageUrl::display(...), $this->imageUrls());
     }
 
     public function cover(): string
     {
-        return $this->gallery()[0] ?? asset('images/placeholder.svg');
+        foreach ($this->gallery() as $url) {
+            if (! ProductMedia::isVideo($url)) {
+                return $url;
+            }
+        }
+
+        return asset('images/placeholder.svg');
     }
 }

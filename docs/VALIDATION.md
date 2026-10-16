@@ -1,88 +1,49 @@
-# Validação local — 08/10/2026
+# Validação local — 16/10/2026
 
-Ambiente: Windows/PowerShell/VSCode, Docker Desktop 4.87, Compose, PHP 8.3.35, Laravel 12.69.3, MySQL 8.0, Nginx/PHP-FPM, Node 24.14.1. Este relatório substitui as limitações da entrega anterior: Docker e MySQL real foram efetivamente executados.
+Revisão para produção em Windows, Docker, PHP 8.3, MySQL 8 e navegadores automatizados. Sem deploy. Testes com escrita usaram banco isolado `mysql-test/loja_test` ou SQLite em memória; nenhum pedido de teste foi criado na loja.
 
-## Revisão e correções
+## Correções
 
-Foram lidos README, arquitetura, validação anterior e todos os arquivos próprios de aplicação, migrations, seeders, configurações, rotas, comandos, scripts, requests, middleware, policy, modelos, serviços, parser, views, CSS/JS, manifests e testes. Não havia AGENTS.md aplicável nem CI. Alterações locais existentes foram preservadas; não houve commit, push ou deploy.
+- Favicons preenchidos de Font Awesome Free Solid, gerados por `npm run icons`; sem desenhos manuais ou CDN. Licença em `docs/licenses/font-awesome.txt`.
+- Contraste dos botões secundários e dos textos com cores primárias claras. O favicon mantém a cor selecionada; textos recebem um tom legível.
+- Carrinho e acompanhamento: textos longos não empurram preços para fora da tela mobile, inclusive em WebKit.
+- Configurações com entradas inválidas em formato de array voltam ao formulário sem erro 500.
+- Limite de downloads do fornecedor durante a transferência, não apenas após carregar o corpo. Redirecionamentos e descompressão automática desativados; limites de 5 MB para páginas e 15 MB para imagens.
+- Logs da importação deixam de incluir mensagens brutas de exceções, que poderiam conter detalhes do banco.
+- Filtro de preço com conversão numérica explícita, compatível com MySQL e SQLite.
+- Texto da privacidade alinhado ao checkout atual: nome e WhatsApp. Textos comerciais/legais continuam provisórios até revisão do responsável.
+- README e guia de produção simplificados; removidas instruções antigas sobre endereço, status, publicação e ausência de worker.
 
-- Porta alinhada em Compose, `.env`, exemplo e documentação: **8089**.
-- Dependências PHP movidas para volume Linux `vendor_data`; código permanece no workspace Windows. Healthcheck de PHP-FPM e resolução dinâmica do serviço no Nginx.
-- Serviço MySQL exclusivo de testes, sem porta publicada, usuário restrito e dados temporários. Bootstrap da suíte recusa banco operacional e configuração cacheada. O script remove o container de teste mesmo quando falha.
-- `/tests/` e artefatos locais ignorados, sem apagar testes. Nenhum teste estava rastreado; portanto não foi necessário executar `git rm --cached`. `.env.example`, lockfiles, placeholders e `public/build` continuam elegíveis para versionamento.
-- Setup PowerShell/shell preserva APP_KEY existente. A instalação encontrada tinha chave vazia; foi gerada uma vez. Nova execução confirmou `.env` idêntico por SHA-256, sem exibir a chave.
-- Permissões de runtime corrigidas para PHP-FPM. Diretórios usam setgid; Artisan de runtime e testes roda como `www-data`. Isso evita arquivos criados por root bloqueando escrita de logs, views e cache.
-- Entradas malformadas de catálogo/checkout recebem validação; CPF não converte arrays em strings. IDs comerciais exigem inteiros; IDs de cadastros inválidos retornam 404. Produto removido logicamente não provoca erro ao adicionar ao carrinho. Checkout indisponível retorna ao carrinho para revisão.
-- Publicação rejeita tamanhos inativos/duplicados e URLs comerciais acima de 2048 bytes. Configurações são gravadas em transação; seleção do status inicial relê dados sob lock.
-- Vinculação Google exige subject/e-mail presentes e usa transação/lock. Não foi criado bypass administrativo.
-- DemoSeeder preserva preços comerciais e produtos já existentes/excluídos; preço demonstrativo fica no produto, não no tipo compartilhado.
-- Yupoo rejeita paginação repetida/incompleta, reinicia o orçamento temporal, conta a pausa no timeout e avança a fila mesmo após falhas. Lotes incompletos são `partial`; lock é liberado inclusive se a criação do log falhar. Dados e imagens comerciais anteriores são preservados em falhas de detalhes.
-- Nginx exclui tokens/callbacks dos access logs usando a URI original, inclusive após redirect interno. JS trata imagens já quebradas antes do carregamento do módulo e restaura o botão ao voltar pelo histórico.
+## Resultados
 
-Remoção comprovada: `fakerphp/faker` e sua configuração de locale, pois não existem factories nem usos dessa biblioteca nos fontes/testes próprios. `composer.lock` atualizado e suítes repetidas após remoção. Nenhum arquivo próprio de funcionalidade foi removido. O build substituiu os assets com hash anteriores pelos atuais; licenças Bootstrap foram preservadas.
+- SQLite: **78 testes / 475 asserções**, aprovados.
+- MySQL: **78 testes / 475 asserções**, aprovados na execução final (103,92 s).
+- Importação simulada de **10.000 produtos**, fila real no banco de teste, progresso e preservação de cadastros existentes.
+- Navegador: compra completa, personalização, alteração/remoção de itens, acompanhamento, status, sessão após reiniciar PHP-FPM, CSRF, acesso administrativo e ausência de tokens privados nos access logs.
+- Mobile do cliente: **50 verificações**, sem falhas; Chromium em **320/360/390/430 px** e WebKit em **390 px**, com toque e nomes/personalizações longos. Filtros, abas, galeria, carrinho, checkout e acompanhamento exercitados.
+- Acessibilidade automática: 22 combinações de página/largura, mais cores verde, vermelha e amarela; **zero violações WCAG A/AA detectadas** após correções. Carrinho, checkout e acompanhamento também verificados no fluxo mobile.
+- JavaScript: nenhum erro não tratado nos fluxos exercitados. Sintaxe PHP: **81 arquivos** aprovados. Pint, Composer validate/platform requirements, `npm ci` e build: aprovados.
+- `composer audit` e `npm audit`: **zero vulnerabilidades conhecidas reportadas** na execução.
+- HTTP: `.env`/`.git` bloqueados; arquivos privados fora da raiz pública; admin sem sessão redireciona; proxy sem assinatura retorna 403; token inválido retorna 404. Testes cobrem XSS por configuração, validação, autorização Google simulada, preços no servidor e duplicação de pedido.
+- Downloads reais contra o servidor de teste: corpos acima do limite interrompidos, com e sem tamanho anunciado.
+- Configuração de produção em ambiente isolado: caches de configuração/rotas/views, debug desligado e cookie de sessão Secure/HttpOnly aprovados. `nginx -t` aprovado no ambiente Docker.
+- Carga leve local: 20 leituras do catálogo, concorrência 4, todas HTTP 200; mediana **2,32 s**, máximo **2,78 s**. Não representa capacidade da VPS.
+- Backup `backups/loja-20261016-114824.sql`: SHA-256 conferido e restauração isolada aprovada; 9.194 produtos, 4 publicados, 1 pedido, 1 status e nenhuma tarefa pendente no snapshot. Gere outro se alterar os dados antes da migração.
 
-## Execuções e resultados
-
-- `docker compose build`: aprovado; PHP-FPM, Nginx e MySQL iniciados de fato.
-- `composer install`, `composer validate --strict`, `composer check-platform-reqs`: aprovados. Composer audit e npm audit: nenhuma vulnerabilidade conhecida reportada.
-- Migration original e DatabaseSeeder aprovados em MySQL operacional novo. DemoSeeder executado somente no banco de teste.
-- PHPUnit/MySQL final: **45 testes aprovados, 209 asserções, 18,12 segundos**. Toda execução destrutiva usou `mysql-test/loja_test`, nunca `mysql/loja`. Container de teste removido automaticamente ao terminar.
-- SQLite: suíte completa de 43 testes/197 asserções aprovada após remoção do Faker; os dois casos adicionais de Yupoo foram validados junto com todo SyncTest: 10 testes/30 asserções.
-- Pint: 67 arquivos aprovados. `route:list`, `route:cache`, `view:cache`, `config:cache` e `nginx -t`: aprovados; home HTTP 200 com configuração cacheada. Configuração foi descacheada novamente para facilitar edição local do `.env`.
-- `npm ci` e `npm run build`: aprovados; manifest, CSS/JS e fontes em `public/build`.
-- Tentativa controlada de PHPUnit apontando `DB_DATABASE=loja` foi recusada no bootstrap antes de migrations.
-- Contagens operacionais antes/depois do reinício e dos testes: 0 produtos, 0 pedidos, 0 usuários, 9 configurações, 14 tamanhos, 12 status, 1 log da tentativa Yupoo. Nenhum dado fictício de compra foi inserido no banco operacional.
-- Cache em arquivo persistiu após reinício do PHP-FPM; MySQL preservou os dados no volume. Carrinho/sessão criptografada persistiu após reiniciar o container PHP-FPM de homologação, aguardando seu healthcheck.
-
-## Navegador e HTTP reais
-
-Chromium/Playwright contra Nginx + PHP-FPM + MySQL de teste, com `APP_ENV=local` e CSRF ativo. Nenhuma sessão administrativa artificial foi criada.
-
-- Home, catálogo, produto, carrinho, login, termos e privacidade em **390 e 1440 px**; sem overflow horizontal nas páginas verificadas. Inspeção das capturas de home, checkout e acompanhamento.
-- Fluxo completo: catálogo → produto → tamanho/nome/número/quantidade → carrinho → checkout → confirmação → acompanhamento. Pedido de duas peças totalizou R$ 299,80.
-- Alteração de status pelo serviço de aplicação refletida no acompanhamento. As rotas administrativas de produtos/publicação/preços/tamanhos/configurações/pedidos/status foram exercitadas pela suíte HTTP com administrador autenticado em teste.
-- Acompanhamento não expôs destinatário, CPF, e-mail, endereço nem observação interna; respondeu `Cache-Control: no-store` e `Referrer-Policy: no-referrer`.
-- POST sem CSRF: **419**. Admin sem autenticação: **302 para login**; usuário inativo: **403** na suíte.
-- Cookie de sessão: HttpOnly e SameSite=Lax. Secure fica desativado apenas para HTTP local.
-- Nenhum erro JavaScript ou HTTP inesperado no fluxo final. URLs `/acompanhar/` e `/auth/` ausentes dos access logs verificados.
-- Evidências atuais ficam em `.qa/` (ignorado pelo Git): scripts, `browser-result.json` e capturas. `docs/previews` contém imagens anteriores, não evidência desta execução.
-
-Houve tentativas intermediárias malsucedidas: uso de opção Artisan inexistente, execução durante regeneração do autoload e falta de escrita em arquivos root. Foram corrigidas e os testes afetados repetidos. Logs históricos foram mantidos; não se afirma que nunca houve erros. Um primeiro teste de sessão reiniciou o FPM sem aguardar prontidão e recebeu 502; passou após adicionar/aguardar o healthcheck.
-
-## Docker e tempo de resposta
-
-Uso normal: **3 containers**, `nginx`, `app`, `mysql`. A porta pública é **http://localhost:8089**, painel **http://localhost:8089/admin**. MySQL e PHP-FPM não publicam portas no host. A porta 8090 foi usada somente na homologação temporária; containers `qa-app`, `qa-nginx` e `mysql-test` são removidos ao terminar.
-
-Home antes da otimização: HTTP 200 em **5,994 s**, asset estático em 0,241 s. Após volume Linux para vendor: primeira resposta 0,868 s, seguintes **0,384 / 0,583 / 0,400 / 0,398 s**. Aproximadamente 10–15 vezes mais rápido nessas medições locais. O código e os dados permaneceram no lugar. Dependências instaladas no volume pelo lockfile; vendor do host preservado para o editor.
-
-## Comandos reproduzíveis
-
-PowerShell, na raiz do projeto:
+## Reproduzir
 
 ```powershell
-# Instalar/atualizar ambiente sem regenerar chave existente:
-powershell -ExecutionPolicy Bypass -File scripts/setup-local.ps1
-# Uso cotidiano:
-docker compose up -d --wait
-docker compose stop
-# MySQL de teste criado e removido automaticamente:
 powershell -ExecutionPolicy Bypass -File scripts/test-mysql.ps1
-# SQLite em memória:
-docker compose exec -u www-data app php artisan test
-# Qualidade/assets:
-docker compose exec app composer validate --strict
-docker compose exec app vendor/bin/pint --test
-npm ci
-npm run build
-# Logs e estado:
-docker compose logs --tail 100 app nginx mysql
-docker compose ps
+powershell -ExecutionPolicy Bypass -File .qa/run-browser.ps1
+powershell -ExecutionPolicy Bypass -File .qa/run-mobile.ps1
 ```
 
-Para remover containers preservando os volumes: `docker compose --profile testing down`, **sem `-v`**. Nunca use migrations destrutivas no banco operacional. Um clone novo não contém `tests/`; restaure a cópia privada antes da suíte. Não há CI; a ausência de testes é erro, não sucesso. Deploy Linux sem Docker continua documentado no README e em `docs/nginx-example.conf`; não foi realizado deploy em VPS.
+Não execute simultaneamente scripts que usam `mysql-test`. `/tests/` e `.qa/` não são versionados por decisão anterior; cópia privada preservada em `backups/validation-suite-20261016.zip`. Para navegador, instale dependências em `.qa` e Chromium/WebKit pelo Playwright. Relatórios JSON e capturas ficam em `.qa`.
 
-## Pendências externas
+## Limites antes da produção
 
-- **Google real:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `ADMIN_EMAIL` estavam vazios. Falta criar/configurar cliente OAuth Web, consentimento/usuários de teste, callback **http://localhost:8089/auth/google/callback**, preencher as credenciais e autorizar o e-mail com `docker compose exec -u www-data app php artisan admin:authorize seu-email@gmail.com`. `ADMIN_EMAIL` é opcional quando o e-mail é passado ao comando. OAuth real não testado; mocks cobrem sucesso, desconhecido, não verificado, subject diferente/vazio e state inválido.
-- **Yupoo real:** consulta ao fornecedor retornou **HTTP 567**, 7351 bytes, sem catálogo utilizável. `yupoo:sync` retornou `failed`, found=0, missing=0, errors=1. Não houve importação real bem-sucedida, nem bypass. Parser/limites/locks/paginação/falhas foram validados com fixtures; compatibilidade com o HTML real depende de acesso autorizado.
-- **Conteúdo comercial:** identidade, contatos, preços, frete/prazos e textos legais continuam sujeitos à revisão do proprietário antes de vendas. Nenhuma funcionalidade comercial extra foi adicionada.
+- Mobile foi emulado em navegadores desktop; não houve teste em aparelhos físicos.
+- Google OAuth foi simulado nos testes. Confirmar login real, DNS, certificado, renovação TLS e firewall na VPS.
+- Integração Yupoo validada com fixtures, mocks e fila; disponibilidade e conteúdo atual do fornecedor não foram auditados nesta rodada.
+- Não foi executado pentest externo completo nem ensaio de capacidade da VPS. Ausência de alertas automatizados não garante ausência de vulnerabilidades.
+- Completar identidade/contatos, termos, privacidade e condições comerciais antes de abrir vendas. Conferir produtos publicados e preservar APP_KEY ao migrar.

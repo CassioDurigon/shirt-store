@@ -36,6 +36,10 @@ class RegistryController
         $record = $id ? $m::findOrFail($id) : new $m;
         $d = $r->validate(['name' => ['required', 'string', 'max:100', Rule::unique($record->getTable(), 'name')->ignore($id)], 'default_price' => ['nullable', 'regex:/^\d{1,6}(\.\d{1,2})?$/D'], 'active' => 'boolean', 'is_initial' => 'boolean']);
         $d['active'] = $r->boolean('active');
+        if ($kind === 'tamanhos') {
+            $d += $r->validate(['surcharge_enabled' => 'required|boolean', 'surcharge' => ['required', 'regex:/^\d{1,6}(\.\d{1,2})?$/D']]);
+            $d['surcharge_enabled'] = $r->boolean('surcharge_enabled');
+        }
         if ($kind !== 'tipos') {
             unset($d['default_price']);
         }

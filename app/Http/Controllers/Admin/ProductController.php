@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\Size;
 use App\Support\Money;
+use App\Support\SupplierImageUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +19,7 @@ class ProductController
     public function index(Request $r)
     {
         $r->validate(['q' => 'nullable|string|max:100', 'published' => 'nullable|in:0,1', 'page' => 'nullable|integer|min:1']);
-        $q = Product::with(['type', 'supplier.images', 'images'])->latest();
+        $q = Product::with(['type', 'supplier.images', 'images'])->orderBy('name')->orderBy('id');
         if ($r->filled('q')) {
             $q->where('name', 'like', '%'.mb_substr($r->string('q'), 0, 100).'%');
         }
@@ -56,7 +57,7 @@ class ProductController
     {
         $this->save($r, $product);
 
-        return back()->with('success', 'Produto atualizado.');
+        return redirect()->route('admin.products.edit', $product)->with('success', 'Produto atualizado.');
     }
 
     private function save(ProductRequest $r, Product $p): void
@@ -65,6 +66,7 @@ class ProductController
         $sizes = $d['sizes'];
         $urls = array_values(array_filter(array_map('trim', preg_split('/\R/', $d['image_urls'] ?? ''))));
         unset($d['sizes'],$d['image_urls']);
+        $urls = SupplierImageUrl::originals($urls);
         foreach ($urls as $u) {
             if (strlen($u) > 2048 || ! filter_var($u, FILTER_VALIDATE_URL) || parse_url($u, PHP_URL_SCHEME) !== 'https' || parse_url($u, PHP_URL_USER) !== null) {
                 throw ValidationException::withMessages(['image_urls' => 'Use URLs HTTPS válidas, uma por linha.']);

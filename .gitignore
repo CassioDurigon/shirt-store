@@ -1,4 +1,7 @@
 /vendor/
+/backups/
+/storage/app/catalog-review.json
+/storage/app/team-review.json
 /node_modules/
 /.env
 /.env.*

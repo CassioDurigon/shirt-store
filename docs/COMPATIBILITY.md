@@ -44,7 +44,13 @@ Concluir login Google real com URI HTTPS e conta autorizada; fazer uma importaç
 
 ## Ordenação dos tipos
 
-Campo **Ordem** em Admin → Tipos; menores números primeiro, empate por nome/ID. Home, catálogo e seleção de tipo no produto usam a mesma ordenação. A migration preserva a ordem alfabética inicial; não muda publicações, preços ou pedidos. Três testes novos cobrem persistência, tipos inativos, validação, autorização e empates. Backup local gerado antes da migration: `backups/loja-20261016-222228.sql`.
+Campo **Ordem** em Admin → Tipos; menores números primeiro, empate por nome/ID. Home, catálogo e seleção de tipo no produto usam a mesma ordenação. A migration preserva a ordem alfabética inicial; não muda publicações, preços ou pedidos. Três testes novos cobrem persistência, tipos inativos, validação, autorização e empates; passaram também no PHP 8.3 local. Navegador confirmou salvamento pelo painel, ordem igual na home/catálogo e layout de 320 px. Backup local gerado antes da migration: `backups/loja-20261016-222228.sql`.
+
+## Arquivos desta revisão
+
+- Deploy/documentação: `README.md`, `producao.md`, `docs/COMPATIBILITY.md`, `docs/VALIDATION.md`, `docs/nginx-example.conf`, `docs/nginx-http-example.conf`, `docs/loja-import.service`, `docs/php85-production.ini`, `docs/php85-fpm-pool.conf`.
+- Ordenação: `app/Models/ProductType.php`, `app/Http/Controllers/StoreController.php`, `app/Http/Controllers/Admin/RegistryController.php`, `app/Http/Controllers/Admin/ProductController.php`, `resources/views/admin/registry.blade.php`, `database/migrations/2026_10_16_000002_add_sort_order_to_product_types.php`.
+- Testes privados: `tests/Feature/ProductTypeOrderTest.php` e `.qa/compat85/`. As outras alterações já existentes no Git foram preservadas. Compose/Dockerfile principais e lockfile PHP não foram modificados nesta revisão.
 
 ## Fontes oficiais
 

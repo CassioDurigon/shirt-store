@@ -42,7 +42,7 @@ class ProductController
 
     private function form(Product $product)
     {
-        return view('admin.product', compact('product') + ['categories' => Category::all(), 'clubs' => Club::all(), 'types' => ProductType::all(), 'sizes' => Size::where('active', true)->get()]);
+        return view('admin.product', compact('product') + ['categories' => Category::all(), 'clubs' => Club::all(), 'types' => ProductType::ordered()->get(), 'sizes' => Size::where('active', true)->get()]);
     }
 
     public function store(ProductRequest $r)

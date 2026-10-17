@@ -24,6 +24,7 @@ Para iniciar/parar: `docker compose up -d --wait` / `docker compose stop`. Não 
 ## Operação
 
 - Produtos importados entram não publicados. Revise tipo, preço, tamanhos e imagens antes de publicar.
+- Em **Tipos**, ajuste **Ordem** e salve: menores números aparecem primeiro na home e no catálogo.
 - O catálogo mostra tipos ativos e prioriza destaques dentro dos filtros escolhidos.
 - Configurações: identidade, favicon preenchido, cor primária, personalização e informações da home.
 - Checkout: nome, WhatsApp e aceite dos termos. Preços são calculados no servidor; envio duplicado é bloqueado. Guarde o link de acompanhamento.

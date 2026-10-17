@@ -14,13 +14,13 @@ class StoreController
 {
     public function home()
     {
-        return view('store.home', ['importantInfo' => Setting::valueOf('delivery_info'), 'featured' => Product::visible()->with(['images', 'supplier.images', 'type'])->where('featured', true)->latest()->limit(4)->get(), 'types' => ProductType::where('active', true)->orderBy('name')->get()]);
+        return view('store.home', ['importantInfo' => Setting::valueOf('delivery_info'), 'featured' => Product::visible()->with(['images', 'supplier.images', 'type'])->where('featured', true)->latest()->limit(4)->get(), 'types' => ProductType::where('active', true)->ordered()->get()]);
     }
 
     public function catalog(Request $r)
     {
         $r->validate(['q' => 'nullable|string|max:100', 'club_id' => 'nullable|integer', 'category_id' => 'nullable|integer', 'product_type_id' => 'nullable|integer', 'season' => 'nullable|string|max:30', 'min' => 'nullable|numeric|min:0|max:999999.99', 'max' => 'nullable|numeric|min:0|max:999999.99', 'sort' => 'nullable|in:latest,price_asc,price_desc,name', 'page' => 'nullable|integer|min:1']);
-        $types = ProductType::where('active', true)->orderBy('name')->get();
+        $types = ProductType::where('active', true)->ordered()->get();
         $selectedType = $types->firstWhere('id', $r->input('product_type_id'))?->id;
         if ($r->filled('product_type_id') && ! $selectedType) {
             return redirect()->route('catalog', $r->except('product_type_id', 'page'));

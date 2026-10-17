@@ -1,5 +1,7 @@
 # Produção — Ubuntu 26.04.1 LTS / Oracle Cloud
 
+ssh -i ""C:\Users\227975\Documents\chave-ofertas.key"" ubuntu@134.65.31.67
+
 PHP 8.5-FPM, Nginx e MySQL 8.4; sem Docker na VPS. Exemplos usam `/var/www/loja`, usuário de deploy `ubuntu` e domínio `loja.exemplo.com`. Substitua pelos seus valores. Este roteiro não executa o deploy.
 
 ## 1. Preparar
@@ -88,9 +90,9 @@ sudo chmod 640 .env
 sudo chown -R www-data:www-data storage bootstrap/cache
 sudo find storage bootstrap/cache -type d -exec chmod 2770 {} +
 sudo find storage bootstrap/cache -type f -exec chmod 660 {} +
-sudo cp docs/php85-production.ini /etc/php/8.5/cli/conf.d/99-loja.ini
-sudo cp docs/php85-production.ini /etc/php/8.5/fpm/conf.d/99-loja.ini
-sudo cp docs/php85-fpm-pool.conf /etc/php/8.5/fpm/pool.d/zz-loja.conf
+sudo install -m 644 docs/php85-production.ini /etc/php/8.5/cli/conf.d/99-loja.ini
+sudo install -m 644 docs/php85-production.ini /etc/php/8.5/fpm/conf.d/99-loja.ini
+sudo install -m 644 docs/php85-fpm-pool.conf /etc/php/8.5/fpm/pool.d/zz-loja.conf
 sudo php-fpm8.5 -t
 sudo systemctl restart php8.5-fpm
 sudo -u www-data php8.5 artisan migrate --force
@@ -113,7 +115,7 @@ sudo certbot renew --dry-run
 Use [docs/nginx-example.conf](docs/nginx-example.conf) como configuração final, ajustando domínio, certificado e socket. Ela oculta arquivos privados e evita registrar tokens de acompanhamento/OAuth. Valide com `sudo nginx -t` antes de recarregar. Se usar proxy/CDN, aplique a mesma proteção aos logs.
 
 ```bash
-sudo cp /var/www/loja/docs/loja-import.service /etc/systemd/system/
+sudo install -m 644 /var/www/loja/docs/loja-import.service /etc/systemd/system/loja-import.service
 sudo systemd-analyze verify /etc/systemd/system/loja-import.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now loja-import

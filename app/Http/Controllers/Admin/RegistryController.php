@@ -27,7 +27,7 @@ class RegistryController
     {
         $m = $this->model($kind);
 
-        return view('admin.registry', ['kind' => $kind, 'records' => $m::orderBy('id')->get()]);
+        return view('admin.registry', ['kind' => $kind, 'records' => $kind === 'tipos' ? ProductType::ordered()->get() : $m::orderBy('id')->get()]);
     }
 
     public function save(Request $r, string $kind, ?int $id = null)
@@ -39,6 +39,12 @@ class RegistryController
         if ($kind === 'tamanhos') {
             $d += $r->validate(['surcharge_enabled' => 'required|boolean', 'surcharge' => ['required', 'regex:/^\d{1,6}(\.\d{1,2})?$/D']]);
             $d['surcharge_enabled'] = $r->boolean('surcharge_enabled');
+        }
+        if ($kind === 'tipos') {
+            $d += $r->validate(['sort_order' => 'sometimes|required|integer|min:0|max:1000000']);
+            if (! $record->exists && ! array_key_exists('sort_order', $d)) {
+                $d['sort_order'] = min(1000000, (int) ProductType::max('sort_order') + 1);
+            }
         }
         if ($kind !== 'tipos') {
             unset($d['default_price']);

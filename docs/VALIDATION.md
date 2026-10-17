@@ -2,6 +2,8 @@
 
 Revisão para produção em Windows, Docker, PHP 8.3, MySQL 8 e navegadores automatizados. Sem deploy. Testes com escrita usaram banco isolado `mysql-test/loja_test` ou SQLite em memória; nenhum pedido de teste foi criado na loja.
 
+Revisão adicional Ubuntu 26.04.1 / PHP 8.5 / MySQL 8.4: [COMPATIBILITY.md](COMPATIBILITY.md).
+
 ## Correções
 
 - Favicons preenchidos de Font Awesome Free Solid, gerados por `npm run icons`; sem desenhos manuais ou CDN. Licença em `docs/licenses/font-awesome.txt`.

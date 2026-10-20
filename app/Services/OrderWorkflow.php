@@ -10,6 +10,19 @@ use Illuminate\Validation\ValidationException;
 
 class OrderWorkflow
 {
+    public function updateMany(array $ids, int $statusId, ?string $note, User $actor, array $expected): void
+    {
+        DB::transaction(function () use ($ids, $statusId, $note, $actor, $expected) {
+            $orders = Order::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
+            if ($orders->count() !== count($ids)) {
+                throw ValidationException::withMessages(['orders' => 'A seleção mudou. Recarregue a lista de pedidos.']);
+            }
+            foreach ($orders as $order) {
+                $this->update($order, $statusId, $note, $actor, (int) $expected[$order->id]);
+            }
+        });
+    }
+
     public function update(Order $order, int $statusId, ?string $note, User $actor, int $expected): void
     {
         DB::transaction(function () use ($order, $statusId, $note, $actor, $expected) {

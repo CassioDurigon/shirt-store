@@ -34,7 +34,7 @@ class RegistryController
     {
         $m = $this->model($kind);
         $record = $id ? $m::findOrFail($id) : new $m;
-        $d = $r->validate(['name' => ['required', 'string', 'max:100', Rule::unique($record->getTable(), 'name')->ignore($id)], 'default_price' => ['nullable', 'regex:/^\d{1,6}(\.\d{1,2})?$/D'], 'active' => 'boolean', 'is_initial' => 'boolean']);
+        $d = $r->validate(['name' => ['required', 'string', 'max:100', Rule::unique($record->getTable(), 'name')->ignore($id)], 'default_price' => ['nullable', 'regex:/^\d{1,6}(\.\d{1,2})?$/D'], 'active' => 'boolean', 'is_initial' => 'boolean', 'is_closed' => 'boolean']);
         $d['active'] = $r->boolean('active');
         if ($kind === 'tamanhos') {
             $d += $r->validate(['surcharge_enabled' => 'required|boolean', 'surcharge' => ['required', 'regex:/^\d{1,6}(\.\d{1,2})?$/D']]);
@@ -56,6 +56,7 @@ class RegistryController
                     $record->refresh();
                 }
                 $d['is_initial'] = $r->boolean('is_initial');
+                $d['is_closed'] = $r->boolean('is_closed');
                 if ($record->is_initial && (! $d['is_initial'] || ! $d['active'])) {
                     throw ValidationException::withMessages(['status' => 'Escolha outro status inicial antes de desativar este.']);
                 }
@@ -64,7 +65,7 @@ class RegistryController
                     OrderStatus::query()->update(['is_initial' => false]);
                 }
             } else {
-                unset($d['is_initial']);
+                unset($d['is_initial'], $d['is_closed']);
             }
             $record->fill($d)->save();
         });

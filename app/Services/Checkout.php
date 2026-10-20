@@ -40,7 +40,7 @@ class Checkout
             $data = ['recipient' => $data['recipient'], 'phone' => $data['phone']];
             $order = Order::create($data + ['number' => 'ON-'.now()->format('ymd').'-'.strtoupper(bin2hex(random_bytes(5))), 'token_hash' => hash('sha256', $token), 'checkout_key' => $key, 'order_status_id' => $status->id, 'total' => Money::decimal(array_sum(array_column($lines, 'total_cents')))]);
             foreach ($lines as $r) {
-                $order->items()->create(['product_id' => $r['product_id'], 'product_variant_id' => $r['variant_id'], 'name' => $r['product']->name, 'model' => $r['product']->supplier?->title ?? $r['product']->name, 'size' => $r['variant']->size->name, 'quantity' => $r['quantity'], 'custom_name' => $r['custom_name'], 'custom_number' => $r['custom_number'], 'unit_price' => Money::decimal($r['unit_cents']), 'extra_price' => Money::decimal($r['extra_cents']), 'line_total' => Money::decimal($r['total_cents']), 'image_url' => $r['product']->cover()]);
+                $order->items()->create(['supplier_url' => $r['product']->supplier?->url, 'product_id' => $r['product_id'], 'product_variant_id' => $r['variant_id'], 'name' => $r['product']->name, 'model' => $r['product']->supplier?->title ?? $r['product']->name, 'size' => $r['variant']->size->name, 'quantity' => $r['quantity'], 'custom_name' => $r['custom_name'], 'custom_number' => $r['custom_number'], 'unit_price' => Money::decimal($r['unit_cents']), 'extra_price' => Money::decimal($r['extra_cents']), 'line_total' => Money::decimal($r['total_cents']), 'image_url' => $r['product']->cover()]);
             }
             $order->history()->create(['order_status_id' => $status->id, 'status_name' => $status->name]);
 

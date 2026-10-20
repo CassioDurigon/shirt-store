@@ -33,6 +33,11 @@ Route::middleware('admin')->group(function () {
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
     Route::get('/pedidos', [Admin\OrderController::class, 'index'])->name('orders');
+    Route::get('/pedidos/novo', [Admin\OrderController::class, 'create'])->name('orders.create');
+    Route::post('/pedidos/acoes', [Admin\OrderController::class, 'bulk'])->name('orders.bulk');
+    Route::get('/pedidos/fornecedor', [Admin\SupplierMessageController::class, 'create'])->name('orders.supplier');
+    Route::post('/pedidos/fornecedor', [Admin\SupplierMessageController::class, 'store'])->name('orders.supplier.store');
+    Route::post('/pedidos', [Admin\OrderController::class, 'store'])->block(10, 10)->name('orders.store');
     Route::get('/pedidos/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::patch('/pedidos/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
     Route::get('/produtos', [Admin\ProductController::class, 'index'])->name('products');

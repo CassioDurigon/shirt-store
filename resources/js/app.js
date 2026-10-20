@@ -1,4 +1,94 @@
 import 'bootstrap';
+document.querySelectorAll('[data-order-selection]').forEach(form => {
+    const all = form.querySelector('[data-select-all]');
+    const rows = [...form.querySelectorAll('[data-select-order]')];
+    const update = () => {
+        const count = rows.filter(row => row.checked).length;
+        form.querySelector('[data-selection-count]').textContent = `${count} pedido(s) selecionado(s)`;
+        all.checked = rows.length > 0 && count === rows.length;
+        all.indeterminate = count > 0 && count < rows.length;
+        all.disabled = rows.length === 0;
+        form.querySelectorAll('[data-selection-action]').forEach(button => { button.disabled = count === 0; });
+    };
+    all.addEventListener('change', () => { rows.forEach(row => { row.checked = all.checked; }); update(); });
+    rows.forEach(row => row.addEventListener('change', update));
+    form.addEventListener('submit', event => {
+        const status = form.querySelector('#bulk-status');
+        status.setCustomValidity('');
+        if (event.submitter?.value === 'status' && !status.value) {
+            event.preventDefault();
+            status.setCustomValidity('Selecione a etapa para os pedidos marcados.');
+            status.reportValidity();
+            status.setCustomValidity('');
+        }
+    });
+    window.addEventListener('pageshow', update);
+    update();
+});
+document.querySelectorAll('[data-clear-recipient]').forEach(button => button.addEventListener('click', () => {
+    const section = button.closest('[data-supplier-recipient]');
+    section.querySelectorAll('input[name^="recipient["]').forEach(input => { input.value = ''; });
+    section.querySelector('input[name^="recipient["]').focus();
+}));
+document.querySelectorAll('[data-copy-supplier-message]').forEach(button => button.addEventListener('click', async () => {
+    const section = button.closest('[data-supplier-message]');
+    const text = section.querySelector('textarea');
+    const feedback = section.querySelector('[data-copy-feedback]');
+    try {
+        await navigator.clipboard.writeText(text.value);
+        feedback.textContent = 'Mensagem copiada. Cole na conversa do fornecedor.';
+    } catch {
+        text.focus();
+        text.select();
+        feedback.textContent = 'Selecione Copiar no seu dispositivo ou pressione Ctrl+C para copiar o texto selecionado.';
+    }
+}));
+document.querySelectorAll('[data-manual-order]').forEach(form => {
+    const list = form.querySelector('[data-order-items]');
+    const add = form.querySelector('[data-add-order-item]');
+    const template = document.getElementById('manual-order-item-template');
+    const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    let nextIndex = list.children.length;
+    const update = () => {
+        let total = 0;
+        const rows = [...list.querySelectorAll('[data-order-item]')];
+        rows.forEach((row, index) => {
+            row.querySelector('[data-item-number]').textContent = index + 1;
+            row.querySelector('[data-remove-order-item]').disabled = rows.length === 1;
+            const price = row.querySelector('[data-item-price]').value.replace(',', '.');
+            const quantity = Number(row.querySelector('[data-item-quantity]').value);
+            if (/^\d{1,5}(\.\d{1,2})?$/.test(price) && Number.isInteger(quantity) && quantity > 0 && quantity <= 999) {
+                const [whole, fraction = ''] = price.split('.');
+                total += (Number(whole) * 100 + Number(fraction.padEnd(2, '0'))) * quantity;
+            }
+        });
+        form.querySelector('[data-order-total]').textContent = currency.format(total / 100);
+        add.disabled = rows.length >= 50;
+    };
+    add.addEventListener('click', () => {
+        if (list.children.length >= 50) return;
+        const fragment = template.content.cloneNode(true);
+        fragment.querySelectorAll('[name], [id], [for]').forEach(element => {
+            ['name', 'id', 'for'].forEach(attribute => {
+                if (element.hasAttribute(attribute)) element.setAttribute(attribute, element.getAttribute(attribute).replaceAll('__INDEX__', nextIndex));
+            });
+        });
+        nextIndex++;
+        list.append(fragment);
+        update();
+        list.lastElementChild.querySelector('input').focus();
+    });
+    list.addEventListener('click', event => {
+        const button = event.target.closest('[data-remove-order-item]');
+        if (button && list.children.length > 1) {
+            button.closest('[data-order-item]').remove();
+            update();
+            add.focus();
+        }
+    });
+    list.addEventListener('input', update);
+    update();
+});
 document.querySelectorAll('[data-gallery]').forEach(button => button.addEventListener('click', () => {
     const photo = document.getElementById('main-photo');
     const video = document.getElementById('main-video');

@@ -23,6 +23,10 @@ Para iniciar/parar: `docker compose up -d --wait` / `docker compose stop`. Não 
 
 ## Operação
 
+- Vendas diretas: em **Pedidos → Novo pedido manual**, informe cliente, telefone, etapa e itens com tamanho, quantidade e valor unitário combinado (incluindo adicionais). Os itens não precisam estar no catálogo. O pedido recebe prefixo `MAN-`, entra na lista normal e registra o administrador e a observação interna no histórico.
+- Em **Status**, marque **Pedido fechado** nas etapas finais. A lista de pedidos mostra **Em aberto** por padrão; use **Situação** para consultar fechados ou todos. As caixas de seleção permitem atualizar a etapa de vários pedidos da página de uma vez, registrando o histórico de cada um.
+- Para o fornecedor, selecione os pedidos e clique em **Montar mensagem ao fornecedor**. Confira o link Yupoo de cada item (obrigatório nos novos pedidos manuais) e preencha um destinatário único para a remessa. Os últimos dados podem ser salvos por administrador para reutilização; ficam criptografados no banco. A mensagem inclui tamanho, quantidade e personalização e pode ser copiada ou aberta no WhatsApp para envio manual.
+- Ao atualizar esta versão, execute `php artisan migrate --force` para criar os campos de fechamento, links dos itens e destinatário salvo. Status existentes continuam em aberto até serem marcados como fechados no painel.
 - Produtos importados entram não publicados. Revise tipo, preço, tamanhos e imagens antes de publicar.
 - Em **Tipos**, ajuste **Ordem** e salve: menores números aparecem primeiro na home e no catálogo.
 - O catálogo mostra tipos ativos e prioriza destaques dentro dos filtros escolhidos.

@@ -10,10 +10,10 @@ class User extends Authenticatable
 
     protected $attributes = ['active' => true];
 
-    protected $hidden = ['remember_token'];
+    protected $hidden = ['remember_token', 'supplier_recipient'];
 
     protected function casts(): array
     {
-        return ['active' => 'boolean', 'last_login_at' => 'datetime'];
+        return ['active' => 'boolean', 'last_login_at' => 'datetime', 'supplier_recipient' => 'encrypted:array'];
     }
 }

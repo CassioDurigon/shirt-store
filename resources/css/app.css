@@ -111,6 +111,17 @@ h3,
     --bs-btn-hover-border-color: var(--app-primary-ink, var(--app-primary))
 }
 
+[data-selection-action].btn-primary {
+    --bs-btn-disabled-color: var(--app-on-primary, #fff);
+    --bs-btn-disabled-bg: var(--app-primary);
+    --bs-btn-disabled-border-color: var(--app-primary-ink, var(--app-primary));
+}
+
+[data-selection-action].btn-outline-primary {
+    --bs-btn-disabled-color: var(--app-primary-ink, var(--app-primary));
+    --bs-btn-disabled-border-color: var(--app-primary-ink, var(--app-primary));
+}
+
 .hero {
     min-height: 480px;
     background: var(--app-secondary);

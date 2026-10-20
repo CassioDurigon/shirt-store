@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class OrderItem extends Model
 {
-    protected $fillable = ['order_id', 'product_id', 'product_variant_id', 'name', 'model', 'size', 'quantity', 'custom_name', 'custom_number', 'unit_price', 'extra_price', 'line_total', 'image_url'];
+    protected $fillable = ['order_id', 'product_id', 'product_variant_id', 'name', 'model', 'size', 'quantity', 'custom_name', 'custom_number', 'unit_price', 'extra_price', 'line_total', 'image_url', 'supplier_url'];
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class)->withTrashed();
+    }
 
     protected function casts(): array
     {

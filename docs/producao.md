@@ -1,7 +1,5 @@
 # Produção — Ubuntu 26.04.1 LTS / Oracle Cloud
 
-ssh -i ""C:\Users\227975\Documents\chave-ofertas.key"" ubuntu@134.65.31.67
-
 PHP 8.5-FPM, Nginx e MySQL 8.4; sem Docker na VPS. Exemplos usam `/var/www/loja`, usuário de deploy `ubuntu` e domínio `loja.exemplo.com`. Substitua pelos seus valores. Este roteiro não executa o deploy.
 
 ## 1. Preparar

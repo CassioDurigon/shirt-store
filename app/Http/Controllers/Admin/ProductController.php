@@ -18,7 +18,7 @@ class ProductController
 {
     public function index(Request $r)
     {
-        $r->validate(['q' => 'nullable|string|max:100', 'published' => 'nullable|in:0,1', 'page' => 'nullable|integer|min:1']);
+        $r->validate(['q' => 'nullable|string|max:100', 'published' => 'nullable|in:0,1', 'product_type_id' => 'nullable|integer|exists:product_types,id', 'page' => 'nullable|integer|min:1']);
         $q = Product::with(['type', 'supplier.images', 'images'])->orderBy('name')->orderBy('id');
         if ($r->filled('q')) {
             $q->where('name', 'like', '%'.mb_substr($r->string('q'), 0, 100).'%');
@@ -26,8 +26,11 @@ class ProductController
         if (in_array($r->input('published'), ['0', '1'], true)) {
             $q->where('published', $r->input('published'));
         }
+        if ($r->filled('product_type_id')) {
+            $q->where('product_type_id', $r->integer('product_type_id'));
+        }
 
-        return view('admin.products', ['products' => $q->paginate(20)->withQueryString()]);
+        return view('admin.products', ['products' => $q->paginate(20)->withQueryString(), 'types' => ProductType::ordered()->get()]);
     }
 
     public function create()

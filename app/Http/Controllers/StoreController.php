@@ -14,7 +14,7 @@ class StoreController
 {
     public function home()
     {
-        return view('store.home', ['importantInfo' => Setting::valueOf('delivery_info'), 'featured' => Product::visible()->with(['images', 'supplier.images', 'type'])->where('featured', true)->latest()->limit(4)->get(), 'types' => ProductType::where('active', true)->ordered()->get()]);
+        return view('store.home', ['importantInfo' => Setting::valueOf('delivery_info'), 'featured' => Product::visible()->with(['images', 'supplier.images', 'type'])->where('featured', true)->latest()->get(), 'types' => ProductType::where('active', true)->ordered()->get()]);
     }
 
     public function catalog(Request $r)

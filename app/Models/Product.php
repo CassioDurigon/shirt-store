@@ -12,11 +12,11 @@ class Product extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['supplier_product_id', 'category_id', 'club_id', 'product_type_id', 'name', 'slug', 'description', 'season', 'audience', 'price', 'published', 'active', 'featured', 'stock_quantity'];
+    protected $fillable = ['supplier_product_id', 'category_id', 'club_id', 'product_type_id', 'name', 'slug', 'description', 'season', 'audience', 'price', 'previous_price', 'published', 'active', 'featured', 'stock_quantity'];
 
     protected function casts(): array
     {
-        return ['stock_quantity' => 'integer', 'price' => 'decimal:2', 'published' => 'boolean', 'active' => 'boolean', 'featured' => 'boolean'];
+        return ['stock_quantity' => 'integer', 'price' => 'decimal:2', 'previous_price' => 'decimal:2', 'published' => 'boolean', 'active' => 'boolean', 'featured' => 'boolean'];
     }
 
     public function supplier()

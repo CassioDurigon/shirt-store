@@ -1,4 +1,4 @@
-# Shirt Store: Loja de Camisas sob Encomenda
+# Shirt Store: Loja de camisas sob encomenda
 
 Aplicação web completa para venda de camisas sob encomenda: catálogo público, carrinho, checkout simplificado e painel administrativo com importação automática do catálogo do fornecedor.
 
